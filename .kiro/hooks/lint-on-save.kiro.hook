@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "PHP静的解析（保存時）",
+  "description": "PHPファイル保存時にphpstan/pintを自動実行する。AIは呼ばず、静的解析ツールの出力のみ表示。クレジット消費ゼロ。",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "**/*.php"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "bin/art about --only=environment 2>/dev/null && echo '[lint] phpstan/pint を実行するには、このコマンドをプロジェクトに合わせて変更してください。例: bin/art pint --test || vendor/bin/phpstan analyse --no-progress' || echo '[lint-on-save] bin/art が見つかりません。Docker環境を確認してください。'"
+  }
+}

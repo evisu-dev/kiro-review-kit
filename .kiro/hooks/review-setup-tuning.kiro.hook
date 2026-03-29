@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "レビュー設定チューニング",
+  "description": "プロジェクト構成を分析し、lint-on-save・ai-code-review・review-guidelinesを自動でプロジェクトに最適化する。新しいプロジェクトに導入する際に1回押すだけで設定が完了する。",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "## レビュー設定の自動チューニング\n\n以下の手順でプロジェクトを分析し、レビュー関連の設定ファイルを自動で最適化してください。\n\n### Step 1: プロジェクト構成の分析\n以下を観測する:\n1. `composer.json` または `package.json` の存在と内容（フレームワーク・言語の特定）\n2. 利用可能なlintツールの特定（phpstan, pint, phpcs, eslint, prettier, biome 等）\n3. `bin/` ディレクトリの存在と中身（bin/art, bin/test 等のランチャー）\n4. gitのデフォルトブランチ名（`git symbolic-ref refs/remotes/origin/HEAD` または `git branch -r` で確認）\n5. 既存のコーディング規約ファイル（.eslintrc, phpstan.neon, pint.json, .php-cs-fixer.php 等）\n6. プロジェクト固有のアーキテクチャパターン（ディレクトリ構造から推測）\n\n### Step 2: lint-on-save.kiro.hook の更新\nStep 1の結果に基づいて `.kiro/hooks/lint-on-save.kiro.hook` を更新する:\n- `command`: プロジェクトで利用可能なlintツールのコマンドに変更\n  - Laravel + phpstan: `vendor/bin/phpstan analyse --no-progress --memory-limit=512M`\n  - Laravel + pint: `vendor/bin/pint --test`\n  - EC-Cube: `vendor/bin/phpcs --standard=PSR12`\n  - Node.js + eslint: `npx eslint --no-warn-ignored`\n  - 複数ツールがある場合は最も重要なものを1つ選ぶ（型チェック優先）\n- `patterns`: プロジェクトの主要言語に合わせる\n  - PHP: `[\"**/*.php\"]`\n  - TypeScript: `[\"**/*.ts\", \"**/*.tsx\"]`\n  - JavaScript: `[\"**/*.js\", \"**/*.jsx\"]`\n  - 混在: 主要言語のみ\n- Docker内実行が必要な場合（bin/art等が存在する場合）はコマンドをDocker経由に変更\n\n### Step 3: ai-code-review.kiro.hook の更新\n`.kiro/hooks/ai-code-review.kiro.hook` のプロンプト内の `git diff main...HEAD` を、実際のデフォルトブランチ名に合わせて更新する。\n- main → そのまま\n- develop → `git diff develop...HEAD`\n- master → `git diff master...HEAD`\n\n### Step 4: review-guidelines.md の更新\n`.kiro/steering/review-guidelines.md` に、プロジェクト固有のレビュー観点を追記する:\n- フレームワーク固有の観点（例: LaravelならEloquentのN+1、Mass Assignment保護、Middleware適用漏れ）\n- プロジェクトで使用しているアーキテクチャパターンに基づく観点\n- 既存のコーディング規約ファイルがあれば、その基準をIMPORTANTに反映\n- 追記は既存の内容を壊さず、末尾に「## プロジェクト固有の観点」セクションとして追加する\n\n### Step 5: 結果報告\n変更した内容をまとめて報告する:\n- 検出したフレームワーク/言語\n- 変更したファイルと変更内容\n- 手動で追加調整が必要な箇所があれば指摘する"
+  }
+}
