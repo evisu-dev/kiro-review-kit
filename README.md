@@ -78,4 +78,4 @@ cp -r .kiro/ /path/to/your-project/.kiro/
 
 ## License
 
-MIT
+MIT License. See `LICENSE`.
